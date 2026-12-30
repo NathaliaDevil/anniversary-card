@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Turno Seguro</title>
+  <meta name="claude:search" content="Juego de capacitación en español sobre seguridad en la cocina para auxiliares nuevos. El jugador recorre 5 estaciones y 12 situaciones, elige la acción segura o toca el objeto peligroso en una escena ilustrada, cuida 3 vidas y obtiene un certificado. Estilo suizo, plano y de baja saturación, pensado para celular. Quiz, simulador, inducción SST y BPM.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#cdd6d4">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 1. INICIO -->
+  <main id="inicio" class="pantalla">
+    <div class="escena" id="portada"></div>
+    <div class="contenido">
+      <h1 tabindex="-1">Turno Seguro</h1>
+      <p class="bajada">El reto del auxiliar de cocina. Completa tu turno sin accidentes.</p>
+      <ul class="reglas">
+        <li><strong id="n-estaciones"></strong> estaciones, <span id="n-situaciones"></span> situaciones reales</li>
+        <li><strong id="n-vidas"></strong> vidas: cada decisión insegura te quita una</li>
+        <li><strong>Sin reloj:</strong> en la cocina, seguro va antes que rápido</li>
+      </ul>
+      <button class="principal" id="continuar" hidden>Continuar mi turno</button>
+      <button class="principal" id="empezar">Empezar turno</button>
+    </div>
+  </main>
+
+  <!-- 2. JUEGO + 3. RETROALIMENTACIÓN -->
+  <main id="juego" class="pantalla" hidden>
+    <header class="marcador">
+      <div class="fila">
+        <span id="m-estacion"></span>
+        <span id="m-vidas" class="vidas" role="img"></span>
+        <span id="m-puntos"></span>
+      </div>
+      <div class="avance" id="m-avance" aria-hidden="true"></div>
+    </header>
+    <div class="escena" id="escena"></div>
+    <div class="contenido">
+      <section id="pregunta">
+        <p class="lugar" id="p-lugar"></p>
+        <h2 id="p-situacion" tabindex="-1"></h2>
+        <p class="instruccion" id="p-instruccion"></p>
+        <div class="opciones" id="p-opciones"></div>
+        <button class="principal" id="reportar" hidden disabled>Toca un objeto de la imagen</button>
+      </section>
+      <section id="retro" hidden>
+        <div class="veredicto" id="r-veredicto">
+          <h2 id="r-titulo" tabindex="-1"></h2>
+          <p id="r-texto"></p>
+        </div>
+        <dl id="r-detalle"></dl>
+        <button class="principal" id="siguiente">Siguiente</button>
+      </section>
+    </div>
+  </main>
+
+  <!-- 4. RESULTADO FINAL / CERTIFICADO -->
+  <main id="resultado" class="pantalla" hidden>
+    <div class="cierre" id="f-cierre">
+      <h1 id="f-titulo" tabindex="-1"></h1>
+      <p id="f-texto"></p>
+      <div class="cifras" id="f-cifras"></div>
+    </div>
+    <div class="contenido">
+      <section id="f-certificado" hidden>
+        <h2>Tu certificado</h2>
+        <form id="cert-form">
+          <label for="cert-nombre">Nombre y apellido</label>
+          <input id="cert-nombre" type="text" autocomplete="name" maxlength="48" required>
+          <button class="principal">Crear certificado</button>
+        </form>
+        <figure id="cert-salida" hidden>
+          <img id="cert-img" alt="">
+          <figcaption>Mantén presionada la imagen para guardarla o compartirla. En computador, clic derecho y «Guardar imagen».</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>Tu turno por estación</h2>
+        <ul class="tabla" id="f-estaciones"></ul>
+      </section>
+      <section id="f-repaso" hidden>
+        <h2>Repasa antes de volver a la cocina</h2>
+        <div id="f-errores"></div>
+      </section>
+      <button class="principal" id="repetir">Repetir turno</button>
+    </div>
+  </main>
+
+  <script src="scenarios.js"></script>
+  <script src="scenes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
