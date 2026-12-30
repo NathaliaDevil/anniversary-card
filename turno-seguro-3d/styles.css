@@ -14,7 +14,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 
 #barra { grid-area: b; display: grid; grid-template-columns: 1fr 1fr 54px 1fr 1fr; align-items: center; text-align: center; background: var(--sombra); border-block: 4px solid; border-color: var(--claro) transparent var(--tinta); color: #fff; }
 #barra div { padding: 3px 2px; border-right: 2px solid #4d5956; }
-#barra b { display: block; font-size: 19px; letter-spacing: -1px; line-height: 1; }
+#barra b { display: block; font: 700 27px/.9 VT323, monospace; line-height: 1; }
 #barra span { font-size: 16px; line-height: 1; }
 #cara { width: 54px; height: 54px; image-rendering: pixelated; background: #3e4a47; }
 #b-salud.baja { color: #ffd34d; }
@@ -51,7 +51,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 
 /* Panel de combate */
 #panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow-y: auto; background: var(--papel); border-top: 5px solid var(--tinta); padding: 9px 10px 10px; display: grid; gap: 7px; }
-#panel h2 { font-size: 19px; letter-spacing: -.5px; line-height: 1; }
+#panel h2 { font: 700 27px/1 VT323, monospace; line-height: 1; }
 #panel.bien { background: var(--verde); color: #fff; }
 #panel.mal { background: var(--rojo); color: #fff; }
 #panel .regla { background: var(--papel); color: var(--tinta); padding: 9px 10px; }
