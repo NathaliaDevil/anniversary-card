@@ -45,7 +45,7 @@
     $("titulo").hidden = true; $("final").hidden = true; $("panel").hidden = true; $("consola").hidden = false;
     modo = "explorar"; medir(); barra(); anunciar();
   }
-  const anunciar = () => avisar(zona || !quedan(0) ? `Estación ${zona + 1}: ${ESTACIONES[zona].nombre}. Peligro: ${ESTACIONES[zona].peligro.toLowerCase()}` : "¡Te persiguen! Busca el EPP antes de que te alcancen. Con B corres.", 5);
+  const anunciar = () => avisar(zona || !quedan(0) ? `Estación ${zona + 1}: ${ESTACIONES[zona].nombre}. Peligro: ${ESTACIONES[zona].peligro.toLowerCase()}` : "¡Escapa de los peligros! Si te encuentran, véncelos. Con B corres.", 5);
 
   // Los monstruos de una estación salen a cazar cuando el jugador entra
   const despertar = z => { for (const p of peligros) if (p.z === z && p.vivo && !p.caza) { p.caza = .01; p.quieto = CONFIG.ventaja + (peligros.filter(q => q.z === z).indexOf(p)) * 1.5; } };
@@ -316,7 +316,7 @@
     combos = mezclar(p.acciones).map((a, i) => ({ ...a, teclas: a.pasos.map((_, k) => k ? BOTONES[Math.random() * 6 | 0] : primeros[i]) }));
     const e = $("panel");
     e.className = "";
-    e.innerHTML = `<h2>${esc(p.nombre)}</h2><p>${esc(p.situacion)}</p>` +
+    e.innerHTML = `<h2>¡Te encontró ${esc(p.nombre)}!</h2><p>${esc(p.situacion)}</p>` +
       combos.map(c => `<div class="accion">${esc(c.texto)}<div class="teclas">${c.teclas.map(tecla).join("")}</div></div>`).join("") + `<div id="tiempo"><i></i></div>`;
     e.hidden = false; e.scrollTop = 0; $("aviso").innerHTML = "";
     son.rival();
