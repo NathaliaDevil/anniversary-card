@@ -19,6 +19,13 @@ const CONFIG = {
   puntosPrimera: 20,    // puntos al acertar en el primer intento
   puntosDespues: 10,    // puntos al acertar después
   segundosPorBoton: 2,  // tiempo máximo entre botones de un combo (leer no tiene límite)
+  // Misiones
+  puntosTarea: 5,       // por cada tarea hecha
+  puntosMision: 10,     // extra por cumplir la misión a tiempo, más 1 punto por segundo sobrante
+  turnoVeloz: 300,      // segundos de juego para el logro "Rayo de la cocina"
+  danioMision: 20,      // seguridad que se pierde si se acaba el tiempo (nunca detiene el turno)
+  castigoTarea: 4,      // segundos que se pierden por una mala elección
+  ventajaMision: 6,     // segundos que quedan aturdidos los peligros al cumplirla
   // Persecución (casillas por segundo). El auxiliar camina a 2.3 y corre a 3.8
   velocidad: [1.5, 1.7, 1.9, 2.1, 2.3], // velocidad inicial de los monstruos en cada estación
   aceleracion: 0.08,    // cuánto aceleran por segundo, para que siempre alcancen
@@ -176,6 +183,94 @@ const ESTACIONES = [
         riesgo: "El cloro con vinagre u otros ácidos suelta un gas tóxico que irrita ojos y pulmones, incluso en poca cantidad.",
         regla: "Los químicos no se mezclan. Uno a la vez, según la etiqueta y con guantes y gafas."
       }
+    ]
+  }
+];
+
+// Rango final según los puntos
+const RANGOS = [
+  { desde: 0, nombre: "Aprendiz de cocina" },
+  { desde: 180, nombre: "Auxiliar seguro" },
+  { desde: 280, nombre: "Experto en seguridad" },
+  { desde: 360, nombre: "Leyenda de la cocina" }
+];
+// Logros. Las condiciones están en LOGRADO, en app.js
+const LOGROS = [
+  { id: "turno", nombre: "Turno cumplido", como: "Sal de la cocina sano y salvo.", objeto: "gorro" },
+  { id: "reloj", nombre: "Contra el reloj", como: "Cumple las 5 misiones a tiempo.", objeto: "reloj" },
+  { id: "perfecto", nombre: "Cero accidentes", como: "Vence los 10 peligros al primer intento.", objeto: "senal" },
+  { id: "equipo", nombre: "Bien equipado", como: "Encuentra el EPP de las 5 estaciones.", objeto: "botas" },
+  { id: "pie", nombre: "Siempre en pie", como: "Termina sin que se detenga el turno.", objeto: "rodillas" },
+  { id: "manos", nombre: "Manos expertas", como: "Haz todas las tareas sin equivocarte.", objeto: "jabon" },
+  { id: "rescate", nombre: "Por un pelo", como: "Llega al botiquín en estado crítico.", objeto: "botiquin" },
+  { id: "veloz", nombre: "Rayo de la cocina", como: "Termina en menos de 5 minutos de juego.", objeto: "fuego" }
+];
+
+/*
+  MISIONES. Una por estación. Mientras tanto un peligro persigue al auxiliar y otro
+  custodia la tarea más cercana. En los combates el reloj se detiene. "tiempo" en segundos.
+  Cada tarea ocurre en la casilla libre (x, y), mirando hacia el mueble "mira".
+  "dato" es lo que se aprende; se muestra al terminar. Tipos de tarea:
+
+    repetir    Tocar "boton" (U, D, L o R) "veces" veces. "gesto" y "objeto" como en los combos.
+    frotar     Alternar izquierda y derecha "veces" veces.
+    mantener   Mantener A y soltar en la zona verde, entre desde y hasta (de 0 a 1), en "dura" segundos.
+    elegir     Escoger con la cruceta y confirmar con A. Cada opción puede tener su propio objeto.
+*/
+const MISIONES = [
+  {
+    nombre: "Deja lista la freidora", tiempo: 45,
+    tareas: [
+      { nombre: "Baja la canastilla", tipo: "mantener", x: 2.4, y: 1.6, mira: [1.5, 1.5], objeto: "canastilla", gesto: "bajar", dura: 2.6, desde: .62, hasta: .86,
+        ayuda: "Mantén A y suelta en lo verde. ¡Despacio!", dato: "La canastilla baja despacio para que el aceite no salpique." },
+      { nombre: "Guarda la caja pesada", tipo: "elegir", x: 5.4, y: 1.6, mira: [6.5, 1.5], objeto: "caja", ayuda: "¿Dónde va una caja pesada?",
+        opciones: [{ texto: "En la parte de abajo", correcta: true }, { texto: "Arriba del todo" }, { texto: "En el piso, por ahora" }], dato: "Lo pesado va abajo: así no cae sobre nadie." },
+      { nombre: "Desengrasa el piso", tipo: "frotar", x: 4.5, y: 5.4, mira: [4.5, 7], objeto: "trapeador", veces: 12,
+        ayuda: "Alterna izquierda y derecha, rápido", dato: "El piso junto a la freidora se desengrasa y se seca en cada turno." }
+    ]
+  },
+  {
+    nombre: "Prepara el picado", tiempo: 42,
+    tareas: [
+      { nombre: "Elige la tabla", tipo: "elegir", x: 9.4, y: 4.6, mira: [10.5, 4.5], objeto: "verde", ayuda: "Vas a picar tomate y lechuga. ¿Qué tabla usas?",
+        opciones: [{ texto: "Amarilla", objeto: "amarilla" }, { texto: "Verde", objeto: "verde", correcta: true }, { texto: "Roja", objeto: "roja" }], dato: "Tabla verde para vegetales." },
+      { nombre: "Desinfecta el mesón", tipo: "frotar", x: 11.6, y: 4.6, mira: [10.5, 4.5], objeto: "trapo", veces: 14,
+        ayuda: "Alterna izquierda y derecha, rápido", dato: "El mesón se lava y se desinfecta antes y después de picar." },
+      { nombre: "Guarda el cuchillo", tipo: "elegir", x: 13.4, y: 1.7, mira: [14.5, 1.5], objeto: "cuchillo", ayuda: "Terminaste con el cuchillo limpio. ¿Dónde va?",
+        opciones: [{ texto: "Suelto en un cajón" }, { texto: "Al borde del mesón" }, { texto: "En la barra imantada", objeto: "iman", correcta: true }], dato: "Los cuchillos van en barra imantada o portacuchillos, nunca sueltos." }
+    ]
+  },
+  {
+    nombre: "Controla la estufa", tiempo: 40,
+    tareas: [
+      { nombre: "Apaga el aceite hirviendo", tipo: "repetir", x: 18.5, y: 3.4, mira: [18.5, 4.5], objeto: "perilla", gesto: "girar", boton: "L", veces: 6,
+        ayuda: "Gira la perilla: toca izquierda varias veces", dato: "Aceite que humea: se apaga el fuego. Nunca se le echa agua." },
+      { nombre: "Acomoda el mango", tipo: "repetir", x: 19.6, y: 4.6, mira: [18.5, 4.5], objeto: "olla", gesto: "girar", boton: "R", veces: 5,
+        ayuda: "Gíralo hacia adentro: toca derecha varias veces", dato: "Los mangos van hacia adentro, lejos del paso." },
+      { nombre: "Abre el horno", tipo: "elegir", x: 17.5, y: 1.6, mira: [16.5, 1.5], objeto: "termicos", ayuda: "El horno está a 200 °C. ¿Cómo lo abres?",
+        opciones: [{ texto: "De frente, para mirar bien" }, { texto: "De lado y con guantes secos", correcta: true }, { texto: "De golpe y rápido" }], dato: "El horno se abre de lado: el vapor sale directo a la cara." }
+    ]
+  },
+  {
+    nombre: "Cocina sin bacterias", tiempo: 38,
+    tareas: [
+      { nombre: "Lávate las manos", tipo: "mantener", x: 20.5, y: 9.5, mira: [20.5, 8.5], objeto: "jabon", gesto: "tallar", dura: 4, desde: .68, hasta: .9, cuenta: 30,
+        ayuda: "Mantén A y suelta después de los 20 segundos", dato: "Lavado de manos: 20 segundos frotando, también entre los dedos." },
+      { nombre: "Guarda el pollo crudo", tipo: "elegir", x: 12.7, y: 9.5, mira: [12.5, 8.5], objeto: "presa", ayuda: "¿En qué parte de la nevera va?",
+        opciones: [{ texto: "Arriba, para verlo" }, { texto: "Junto a la ensalada" }, { texto: "Abajo, tapado y rotulado", correcta: true }], dato: "Lo crudo va abajo y tapado; lo listo para comer, arriba." },
+      { nombre: "Desinfecta la superficie", tipo: "frotar", x: 15.4, y: 11, mira: [16.5, 11], objeto: "esponja", veces: 16,
+        ayuda: "Alterna izquierda y derecha, rápido", dato: "Primero se lava con jabón y después se desinfecta." }
+    ]
+  },
+  {
+    nombre: "Ordena la bodega", tiempo: 35,
+    tareas: [
+      { nombre: "Levanta el bulto", tipo: "repetir", x: 5.5, y: 9.4, mira: [5.5, 10.5], objeto: "rodillas", gesto: "subir", boton: "U", veces: 7,
+        ayuda: "Sube con las piernas: toca arriba varias veces", dato: "La fuerza la hacen las piernas, con la espalda recta." },
+      { nombre: "Envasa el químico", tipo: "elegir", x: 1.7, y: 9.5, mira: [1.5, 8.5], objeto: "cloro", ayuda: "Sobró cloro. ¿Dónde lo guardas?",
+        opciones: [{ texto: "En una botella de gaseosa", objeto: "botella" }, { texto: "En su envase con etiqueta", objeto: "cloro", correcta: true }, { texto: "En un vaso, por hoy", objeto: "vaso" }], dato: "Todo químico va en su envase rotulado, nunca en botellas de bebida." },
+      { nombre: "Mide el desinfectante", tipo: "mantener", x: 5.5, y: 12.4, mira: [5.5, 13.5], objeto: "cloro", gesto: "servir", dura: 2.2, desde: .6, hasta: .78,
+        ayuda: "Mantén A y suelta en la medida exacta", dato: "Se usa la medida de la etiqueta: más cantidad no limpia mejor." }
     ]
   }
 ];

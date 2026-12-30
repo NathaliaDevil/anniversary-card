@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Turno Seguro 3D</title>
-  <meta name="claude:search" content="Juego retro en primera persona, pixelado, sobre seguridad en la cocina. El jugador recorre 5 estaciones, encuentra elementos de protección y escapa de monstruos que lo persiguen y representan peligros como caídas, cortes, quemaduras y contaminación cruzada. Los vence con el combo de botones de la acción segura. En español, para celular y teclado. Parecido a Doom, capacitación SST.">
+  <meta name="claude:search" content="Juego retro en primera persona, pixelado, sobre seguridad en la cocina. El jugador recorre 5 estaciones, cumple misiones contra reloj, encuentra elementos de protección y escapa de monstruos que lo persiguen y representan peligros como caídas, cortes, quemaduras y contaminación cruzada. Los vence con el combo de botones de la acción segura. En español, para celular y teclado. Parecido a Doom, capacitación SST.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a9b4b1">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,13 +14,14 @@
   <main id="consola">
     <div id="pantalla">
       <canvas id="vista" aria-label="Vista en primera persona de la cocina"></canvas>
+      <div id="mision" hidden></div>
       <div id="aviso" role="status"></div>
       <div id="paso" aria-hidden="true"></div>
       <button id="sonido" type="button">Sonido: sí</button>
 
       <section id="titulo">
         <h1>Turno <br>Seguro 3D</h1>
-        <p><strong>Trata de escapar de los peligros. Pero si te encuentran, ¡véncelos!</strong> Marca el combo de la acción segura.</p>
+        <p><strong>Cumple tu misión antes de que se acabe el tiempo.</strong> Los peligros harán todo por impedirlo. Trata de escapar, pero si te encuentran, ¡véncelos!</p>
         <button id="continuar" type="button" hidden>Continuar turno</button>
         <button id="empezar" type="button">Empezar turno</button>
       </section>
@@ -46,9 +47,18 @@
   </main>
 
   <main id="final" hidden>
-    <h1 tabindex="-1" id="f-titulo">Turno completado</h1>
-    <p id="f-texto"></p>
+    <header>
+      <canvas id="f-confeti" aria-hidden="true"></canvas>
+      <div id="f-cara" aria-hidden="true"></div>
+      <h1 tabindex="-1" id="f-titulo">¡Lo lograste!</h1>
+      <p id="f-texto"></p>
+      <p id="f-marcador"><b id="f-puntos">0</b> puntos</p>
+      <p id="f-rango"></p>
+      <p id="f-record"></p>
+    </header>
     <div id="f-cifras"></div>
+    <h2>Logros <span id="f-cuenta"></span></h2>
+    <ul id="f-logros"></ul>
     <h2>Tu certificado</h2>
     <form id="cert-form">
       <label for="cert-nombre">Nombre y apellido</label>
